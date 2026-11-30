@@ -69,6 +69,45 @@ static void do_test(test_result & result)
     result |= run_consteval_test<char_type_list>(fn_tmpl);
     result |= run_constexpr_test<char_type_list>(fn_tmpl);
   };
+  "stralgo_from_hex_ascii_bounds"_test = [&]
+  {
+    auto fn_tmpl = []<typename char_type>(char_type const *) -> metatests::test_result
+    {
+      constexpr cfs_t<char_type> cfs;
+        {
+        constexpr auto input{cfs("")};
+        std::array<uint8_t, 1> res{{0x55}};
+        auto const out{stralgo::from_hex_ascii(input, std::begin(res))};
+        constexpr_test(out == std::begin(res));
+        constexpr_test(res[0] == 0x55);
+        }
+        {
+        constexpr auto input{cfs("a")};
+        std::array<uint8_t, 1> res{{0x55}};
+        auto const out{stralgo::from_hex_ascii(input, std::begin(res))};
+        constexpr_test(out == std::begin(res));
+        constexpr_test(res[0] == 0x55);
+        }
+        {
+        constexpr auto input{cfs("0a")};
+        std::array<uint8_t, 1> res{};
+        auto const out{stralgo::from_hex_ascii(input, std::begin(res))};
+        constexpr_test(out == std::end(res));
+        constexpr_test(res[0] == 0x0a);
+        }
+        {
+        constexpr auto input{cfs("0aB")};
+        std::array<uint8_t, 2> res{{0x00, 0x55}};
+        auto const out{stralgo::from_hex_ascii(input, std::begin(res))};
+        constexpr_test(out == std::next(std::begin(res)));
+        constexpr_test(res[0] == 0x0a);
+        constexpr_test(res[1] == 0x55);
+        }
+      return {};
+    };
+    result |= run_consteval_test<char_type_list>(fn_tmpl);
+    result |= run_constexpr_test<char_type_list>(fn_tmpl);
+  };
   }
   }  // namespace stralgo_from_hex_ascii
 
