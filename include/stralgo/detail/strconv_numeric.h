@@ -130,15 +130,17 @@ struct from_hex_ascii_t
   stralgo_static_call_operator constexpr auto
     operator()(forward_range const & range, output_iterator outit) stralgo_static_call_operator_const
     {
+    // pairs of characters, an odd last character is ignored; no iterator is moved past the end of the range
     auto it{ranges::begin(range)};
-    auto it2{ ranges::next(it, 1) };
-    auto end{ranges::end(range)};
-    while(it2 < end)
+    auto const end{ranges::end(range)};
+    while(it != end)
       {
+      auto const it2{ranges::next(it)};
+      if(it2 == end)
+        break;
       *outit = static_cast<uint8_t>(from_xdigit(*it2) + 16u * from_xdigit(*it));
       ranges::advance(outit, 1);
-      ranges::advance(it, 2);
-      ranges::advance(it2, 2);
+      it = ranges::next(it2);
       }
     return outit;
     }
