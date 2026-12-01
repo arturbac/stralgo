@@ -3,9 +3,9 @@
 // SPDX-PackageHomePage: https://github.com/arturbac/stralgo
 #include <unit_test_core.h>
 #include <stralgo/utf/utf.h>
-#include <stralgo/utf/foramtters/std/string.h>
-#include <stralgo/utf/foramtters/std/string_view.h>
-#include <stralgo/utf/foramtters/small_vectors/string.h>
+#include <stralgo/utf/formatters/std/string.h>
+#include <stralgo/utf/formatters/std/string_view.h>
+#include <stralgo/utf/formatters/small_vectors/string.h>
 #include <codecvt>
 #include <cstdint>
 

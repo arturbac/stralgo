@@ -4,7 +4,7 @@
 #pragma once
 
 #include <stralgo/utf/utf.h>
-#include <stralgo/utf/detail/foramtters.h>
+#include <stralgo/utf/detail/formatters.h>
 #include <format>
 #include <ranges>
 
