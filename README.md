@@ -1,4 +1,4 @@
-# stralgo ![BSL](https://img.shields.io/badge/license-BSL1.0-blue.svg) ![language](https://img.shields.io/badge/language-C%2B%2B20-blue.svg)
+# stralgo ![BSL](https://img.shields.io/badge/license-BSL1.0-blue.svg) ![language](https://img.shields.io/badge/language-C%2B%2B23-blue.svg)
 constexpr number &lt;-> string composition, formatting and utf/number conversions with full support of unterminated string views and forward ranges.
 
 ## features
@@ -10,7 +10,7 @@ This code solves those problems:
 * every conversion, composing, formatting is constexpr except allocations
 * full support for basic_string_view and forward_ranges with not null terminated strings
 * formatting traits can be declared constexpr constant and reused consistently across project
-* minimum c++20 compiler required (stl at least c++17)
+* minimum c++23 compiler and standard library required (std::expected, CMake sets CMAKE_CXX_STANDARD 23)
 * fully constexpr string to number and number to string conversion for functions that doesn't allocate (using output iterators)
 * extensive number formating with constexpr traits
 * merging string_views and composing any data (string_views, numbers) with one variadic template, one allocation
