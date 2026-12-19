@@ -493,6 +493,110 @@ int main()
     result |= run_constexpr_test(fn_tmpl);
     result |= run_consteval_test(fn_tmpl);
   };
+  "to_valid_string valid input"_test = [&]
+  {
+    auto fn_tmpl = []() -> metatests::test_result
+    {
+      constexpr_test(utf::to_valid_u8string(std::u8string_view{u8"żółw"}) == std::u8string_view{u8"żółw"});
+      constexpr_test(utf::to_valid_wstring(std::array<char8_t, 0>{}).empty());
+      // boundaries of the encoding forms
+      constexpr std::u32string_view boundaries{U"\u007F\u0080\u07FF\u0800\uD7FF\uE000\uFFFF\U00010000\U0010FFFF"};
+      auto const u8boundaries{utf::to_u8string(boundaries)};
+      constexpr_test(utf::to_valid_u32string(u8boundaries) == boundaries);
+      constexpr_test(utf::to_valid_u8string(u8boundaries) == u8boundaries);
+      return {};
+    };
+    result |= run_constexpr_test(fn_tmpl);
+    result |= run_consteval_test(fn_tmpl);
+  };
+  // separate tests, each consteval run converts u8test once to stay within default constexpr step limit
+  "to_valid_u16string"_test = [&]
+  {
+    auto fn_tmpl = []() -> metatests::test_result
+    {
+      constexpr_test(utf::to_valid_u16string(u8test) == u16test);
+      return {};
+    };
+    result |= run_constexpr_test(fn_tmpl);
+    result |= run_consteval_test(fn_tmpl);
+  };
+  "to_valid_wstring"_test = [&]
+  {
+    auto fn_tmpl = []() -> metatests::test_result
+    {
+      constexpr_test(utf::to_valid_wstring(u8test) == wtest);
+      return {};
+    };
+    result |= run_constexpr_test(fn_tmpl);
+    result |= run_consteval_test(fn_tmpl);
+  };
+  "to_valid_string invalid input"_test = [&]
+  {
+    auto fn_tmpl = []() -> metatests::test_result
+    {
+        // every byte of an invalid sequence gives one U+FFFD, valid code points around are kept
+        {
+        // truncated code point at end
+        std::array<char8_t, 3> ic{u8'a', 0b1110'1111, 0b10'111010};
+        constexpr_test(utf::to_valid_u32string(ic) == std::u32string_view{U"a\uFFFD\uFFFD"});
+        }
+        {
+        // single lead byte
+        std::array<char8_t, 1> ic{0b110'00101};
+        constexpr_test(utf::to_valid_u32string(ic) == std::u32string_view{U"\uFFFD"});
+        }
+        {
+        // continuation byte without lead
+        std::array<char8_t, 2> ic{0b10'000000, u8'a'};
+        constexpr_test(utf::to_valid_u32string(ic) == std::u32string_view{U"\uFFFDa"});
+        }
+        {
+        // invalid trail, the ascii byte in place of the trail is kept
+        std::array<char8_t, 3> ic{0b1110'1111, 0b00'111010, 0b10'011101};
+        constexpr_test(utf::to_valid_u32string(ic) == std::u32string_view{U"\uFFFD:\uFFFD"});
+        }
+        {
+        // surrogate U+D800 encoded in utf-8
+        std::array<char8_t, 3> ic{0b1110'1101, 0b10'100000, 0b10'000000};
+        constexpr_test(utf::to_valid_u32string(ic) == std::u32string_view{U"\uFFFD\uFFFD\uFFFD"});
+        }
+        {
+        // overlength forms of '/' in 2 and 3 bytes
+        std::array<char8_t, 5> ic{0xC0, 0xAF, 0xE0, 0x80, 0xAF};
+        constexpr_test(utf::to_valid_u32string(ic) == std::u32string_view{U"\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD"});
+        }
+        {
+        // above U+10FFFF
+        std::array<char8_t, 4> ic{0xF4, 0x90, 0x80, 0x80};
+        constexpr_test(utf::to_valid_u32string(ic) == std::u32string_view{U"\uFFFD\uFFFD\uFFFD\uFFFD"});
+        }
+        {
+        // bytes never present in utf-8
+        std::array<char8_t, 3> ic{0xFF, 0xFE, 0xF8};
+        constexpr_test(utf::to_valid_u32string(ic) == std::u32string_view{U"\uFFFD\uFFFD\uFFFD"});
+        }
+        {
+        // utf-8 output, valid code point kept, cut code point replaced
+        std::array<char, 4> ic{static_cast<char>(0xC5), static_cast<char>(0xBC), 'x', static_cast<char>(0xC5)};
+        constexpr_test(utf::to_valid_string(ic) == std::string_view{"\xC5\xBCx\xEF\xBF\xBD"});
+        }
+        {
+        // utf-16 output
+        std::array<char8_t, 3> ic{u8'a', 0x80, u8'b'};
+        constexpr_test(utf::to_valid_u16string(ic) == std::u16string_view{u"a\uFFFDb"});
+        }
+      if(!std::is_constant_evaluated())
+        {
+        constexpr_test(utf::stl::to_valid_wstring(u8test) == wtest);
+        std::array<char8_t, 2> ic{u8'a', 0b1110'1111};
+        constexpr_test(utf::stl::to_valid_string(ic) == std::string{"a\xEF\xBF\xBD"});
+        constexpr_test(utf::stl::to_valid_u16string(ic) == std::u16string{u"a\uFFFD"});
+        }
+      return {};
+    };
+    result |= run_constexpr_test(fn_tmpl);
+    result |= run_consteval_test(fn_tmpl);
+  };
   "to_wstring"_test = [&]
   {
     auto fn_tmpl = []() -> metatests::test_result

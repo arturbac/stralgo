@@ -225,13 +225,14 @@ Example using output iterator
 * deducing utf_forward_iterator_t
 * deducing utf_output_iterator_t with typed output iterators
 * utf_explicit_output_iterator_t for use with untyped output iterators
-* formatters of utf char16_t,char32_t,wchar_t for std::format char
+* formatters of utf char16_t,char32_t,wchar_t for std::format char (headers stralgo/utf/formatters/std/string.h, stralgo/utf/formatters/std/string_view.h, stralgo/utf/formatters/small_vectors/string.h)
 * length - number of code points in range
 * capacity_t<char_type> - number of bytes required to encode range into given char type, ie char8_t, char16_t, char32_t, wchar_t ...
 * convert - convert range into output iterator with other utf encoding
 * to_string_t<char_type> - convert utf range into coll::basic_string<> or std::basic_string<> with other utf encoding
 * verify - verification of utf-8 range, returns first error that prevents decoding or overlength_code_point
 * to_string_checked_t<char_type> - convert utf-8 range like to_string_t after verify, returns std::expected<string, verify_status_e> (overlength code point is an error), use for untrusted input
+* to_valid_string_t<char_type> - convert utf-8 range like to_string_t, each byte that does not belong to a valid code point (invalid lead or trail, truncated code point, surrogate, above U+10FFFF, overlength code point) is replaced by U+FFFD, never fails, use for untrusted input that must be shown or passed on
 ```C++
 namespace utf = stralgo::utf;
 
@@ -251,11 +252,15 @@ constexpr_test( utf::to_u16string(u8test) == u16test );
 //any range to std string
 std::u16string str2 = utf::stl::to_u16string(u8test);
 constexpr_test( str2 == u16test );
+
+// untrusted utf-8 to valid utf-8, invalid bytes replaced by U+FFFD
+std::string valid = utf::stl::to_valid_string(std::string_view{"a\xC5"});
+constexpr_test( valid == "a\xEF\xBF\xBD" );
 ```
 
 #### stralgo::utf case mapping (stralgo/utf/case.h, link stralgo::utf_case)
 
-* to_lower, to_upper - Unicode simple case mapping (UnicodeData.txt) of char16_t, char32_t, wchar_t
+* to_lower, to_upper - Unicode simple case mapping (UnicodeData.txt, Unicode 18.0.0) of char16_t, char32_t, wchar_t
 * compare_no_case - compare ranges of these types after simple lowercase mapping
 * char and char8_t hold utf-8 code units, use ASCII stralgo::to_lower, stralgo::to_upper for them
 
