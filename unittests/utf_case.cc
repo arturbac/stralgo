@@ -34,12 +34,34 @@ inline constexpr case_sample_t bidirectional_samples[]{
   {U'Ա', U'ա'},  // ARMENIAN AYB
   {U'Ⴀ', U'ⴀ'},  // GEORGIAN AN
   {U'Ａ', U'ａ'},  // FULLWIDTH A
+  // pairs added in Unicode 18.0.0
+  {U'\uA7DD', U'\u0277'},
+  {U'\uA7E2', U'\u027C'},
+  {U'\uAB6C', U'\uAB4B'},
+  {U'\uAB6D', U'\uAB4C'},
 };
 
 // pairs outside BMP, only for 32 bit character types
 inline constexpr case_sample_t bidirectional_samples_32[]{
   {U'\U00010400', U'\U00010428'},  // DESERET LONG I
   {U'\U0001E900', U'\U0001E922'},  // ADLAM ALIF
+  // pairs added in Unicode 18.0.0
+  {U'\U0001DF40', U'\U0001DF41'},
+  {U'\U0001DF48', U'\U0001DF49'},
+  {U'\U0001DF4A', U'\U0001DF4B'},
+  {U'\U0001DF4D', U'\U0001DF4E'},
+  {U'\U0001DF51', U'\U0001DF52'},
+  {U'\U0001DF68', U'\U0001DF69'},
+  {U'\U0001DF6A', U'\U0001DF6B'},
+  {U'\U0001DF6C', U'\U0001DF6D'},
+  {U'\U0001DF6E', U'\U0001DF6F'},
+  {U'\U0001DF72', U'\U0001DF73'},
+  {U'\U0001DF74', U'\U0001DF75'},
+  {U'\U0001DF76', U'\U0001DF77'},
+  {U'\U0001DF78', U'\U0001DF79'},
+  {U'\U0001DF7A', U'\U0001DF7B'},
+  {U'\U0001DF7C', U'\U0001DF7D'},
+  {U'\U0001DF7E', U'\U0001DF7F'},
 };
 
 // characters without simple mapping

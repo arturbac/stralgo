@@ -510,5 +510,71 @@ namespace stl
   inline constexpr to_string_checked_t<char32_t, stralgo::utf::stl::basic_string> to_u32string_checked;
   inline constexpr to_string_checked_t<wchar_t, stralgo::utf::stl::basic_string> to_wstring_checked;
   }  // namespace stl
+
+//--------------------------------------------------------------------------------------------------------
+///\brief U+FFFD REPLACEMENT CHARACTER
+inline constexpr char32_t replacement_character{U'\uFFFD'};
+
+///\brief converts utf-8 range into string with other utf encoding, every byte of the range that does not belong to
+/// a valid code point is replaced by U+FFFD
+template<
+  concepts::char_type target_string_char,
+  template<typename> typename basic_string_type = small_vectors::basic_string>
+struct to_valid_string_t
+  {
+  using string_type = basic_string_type<target_string_char>;
+
+  ///\returns converted string, each byte of invalid lead, invalid trail, truncated code point, surrogate, code point
+  /// above U+10FFFF and overlength code point gives one U+FFFD
+  template<concepts::char_range forward_range>
+    requires concepts::octet_iterator<std::ranges::iterator_t<forward_range>>
+  [[nodiscard]]
+  stralgo_static_call_operator constexpr auto operator()(forward_range && range
+  ) stralgo_static_call_operator_const->string_type
+    {
+    using size_type = typename string_type::size_type;
+    string_type result;
+    // size of the range is the exact capacity of valid utf-8 into utf-8, the upper bound into utf-16 and utf-32
+    if constexpr(std::ranges::sized_range<forward_range>)
+      result.reserve(static_cast<size_type>(std::ranges::size(range)));
+    auto out{std::back_inserter(result)};
+    auto beg{std::ranges::begin(range)};
+    auto const end{std::ranges::end(range)};
+    // a loop over the range: the step is the length of a valid code point or one byte of an invalid one,
+    // no standard view expresses it
+    while(beg != end)
+      {
+      auto const [status, next]{detail::verify_code_point(beg, end)};
+      stralgo_clang_unsafe_buffer_usage_begin  //
+        if(status == verify_status_e::valid)
+        {
+        out = detail::explicit_append<target_string_char>(detail::dereference(beg), out);
+        beg = next;
+        }
+      else
+        {
+        out = detail::explicit_append<target_string_char>(replacement_character, out);
+        std::ranges::advance(beg, 1);
+        }
+      stralgo_clang_unsafe_buffer_usage_end  //
+      }
+    return result;
+    }
+  };
+
+inline constexpr to_valid_string_t<char> to_valid_string;
+inline constexpr to_valid_string_t<char8_t> to_valid_u8string;
+inline constexpr to_valid_string_t<char16_t> to_valid_u16string;
+inline constexpr to_valid_string_t<char32_t> to_valid_u32string;
+inline constexpr to_valid_string_t<wchar_t> to_valid_wstring;
+
+namespace stl
+  {
+  inline constexpr to_valid_string_t<char, stralgo::utf::stl::basic_string> to_valid_string;
+  inline constexpr to_valid_string_t<char8_t, stralgo::utf::stl::basic_string> to_valid_u8string;
+  inline constexpr to_valid_string_t<char16_t, stralgo::utf::stl::basic_string> to_valid_u16string;
+  inline constexpr to_valid_string_t<char32_t, stralgo::utf::stl::basic_string> to_valid_u32string;
+  inline constexpr to_valid_string_t<wchar_t, stralgo::utf::stl::basic_string> to_valid_wstring;
+  }  // namespace stl
   }  // namespace stralgo::utf
 
