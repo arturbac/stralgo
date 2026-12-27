@@ -15,8 +15,8 @@ struct log2p1_t
   {
   template<std::integral value_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr uint8_t operator()(value_type value
-  ) stralgo_static_call_operator_const noexcept
+  constexpr uint8_t operator()(value_type value
+  ) const noexcept
     {
     if(value != value_type{})
       {
@@ -35,8 +35,8 @@ struct value_to_hex_t
   {
   ///\returns char representation of single decimal value, value must be in range 0..15
   [[nodiscard]]
-  stralgo_static_call_operator constexpr char_type operator()(concepts::integral_uint8 auto value
-  ) stralgo_static_call_operator_const noexcept
+  constexpr char_type operator()(concepts::integral_uint8 auto value
+  ) const noexcept
     {
     if(value < 10)
       return static_cast<char_type>('0' + value);
@@ -60,8 +60,8 @@ struct to_hex_ascii_t
   {
   template<ranges::forward_range forward_range, concepts::typed_char_output_iterator output_iterator>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(forward_range const & range, output_iterator outit) stralgo_static_call_operator_const
+  constexpr auto
+    operator()(forward_range const & range, output_iterator outit [[clang::lifetimebound]]) const
     {
     using char_type = std::iter_value_t<output_iterator>;
     for(auto const val: range)
@@ -87,14 +87,14 @@ struct to_hex_ascii_string_t
   {
   template<ranges::forward_range forward_range>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(forward_range const & range) stralgo_static_call_operator_const
+  constexpr auto operator()(forward_range const & range) const
     {
     using string_type = basic_string_type<char_type>;
     using size_type = typename string_type::size_type;
     constexpr bool supports_resize_and_overwrite = string_supports_resize_and_overwrite_t<basic_string_type>::value;
     size_type output_size{static_cast<size_type>(std::ranges::distance(range)) * 2};
     return stralgo::detail::copy_views_t<string_type, supports_resize_and_overwrite>{
-    }(output_size, [&range](auto out_iterator) { return to_hex_ascii<char_case>(range, out_iterator); });
+    }(output_size, [&range](auto out_iterator [[clang::lifetimebound]]) { return to_hex_ascii<char_case>(range, out_iterator); });
     }
   };
 
@@ -112,7 +112,7 @@ struct from_xdigit_t
   {
   template<concepts::char_type char_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr uint32_t operator()(char_type c) stralgo_static_call_operator_const noexcept
+  constexpr uint32_t operator()(char_type c) const noexcept
     {
     return static_cast<uint32_t>(
       stralgo::isdigit(c) ? uint32_t(c) - uint32_t('0')
@@ -127,9 +127,9 @@ inline constexpr from_xdigit_t from_xdigit;
 struct from_hex_ascii_t
   {
   template<ranges::forward_range forward_range, std::output_iterator<std::uint8_t> output_iterator>
-  stralgo_static_call_operator constexpr auto operator()(
+  constexpr auto operator()(
     forward_range const & range, output_iterator outit [[clang::lifetimebound]]
-  ) stralgo_static_call_operator_const
+  ) const
     {
     // pairs of characters, an odd last character is ignored; no iterator is moved past the end of the range
     auto it{ranges::begin(range)};
@@ -263,7 +263,7 @@ template<uint64_t base>
 struct calculate_size_div_info_t
   {
   template<std::unsigned_integral value_type>
-  stralgo_static_call_operator constexpr auto operator()(value_type value) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(value_type value) const noexcept
     -> size_div_info_t<value_type>
     {
     size_div_info_t<value_type> result{};
@@ -290,9 +290,9 @@ template<typename base_conv_type, char_case_e char_case, concepts::char_type cha
 struct unsigned_to_str_transform_t
   {
   template<concepts::char_output_iterator<char_type> output_iterator, std::unsigned_integral value_type>
-  stralgo_static_call_operator constexpr auto operator()(
-    value_type value, size_div_info_t<value_type> size_div_info, output_iterator oit
-  ) stralgo_static_call_operator_const noexcept -> output_iterator
+  constexpr auto operator()(
+    value_type value, size_div_info_t<value_type> size_div_info, output_iterator oit [[clang::lifetimebound]]
+  ) const noexcept -> output_iterator
     {
     constexpr value_type base{static_cast<value_type>(base_conv_type::base)};
 
@@ -338,8 +338,8 @@ struct estimate_integral_to_str_t
   {
   // explicit return type, clang does not apply NRVO with deduced return type of function template
   template<std::unsigned_integral value_type>
-  stralgo_static_call_operator constexpr auto
-    operator()(value_type value, std::optional<char> sign = {}) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(value_type value, std::optional<char> sign = {}) const noexcept
     -> estimate_info_t<value_type>
     {
     using base_conv_type = detail::base_conv_by_format_t<traits.format>;
@@ -377,7 +377,7 @@ struct estimate_integral_to_str_t
 
   template<std::signed_integral value_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(value_type value) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(value_type value) const noexcept
     {
     using unsigned_type = std::make_unsigned_t<value_type>;
     unsigned_type uvalue;
@@ -403,9 +403,9 @@ template<integral_format_traits traits>
 struct unsigned_to_str_t
   {
   template<std::unsigned_integral value_type, concepts::typed_char_output_iterator output_iterator>
-  stralgo_static_call_operator constexpr auto operator()(
-    estimate_info_t<value_type> const & est_info, output_iterator oit
-  ) stralgo_static_call_operator_const noexcept -> output_iterator
+  constexpr auto operator()(
+    estimate_info_t<value_type> const & est_info, output_iterator oit [[clang::lifetimebound]]
+  ) const noexcept -> output_iterator
     {
     using char_type = std::iter_value_t<output_iterator>;
     using iter_diff_type = std::iter_difference_t<output_iterator>;
@@ -493,8 +493,8 @@ template<integral_format_traits traits>
 struct integral_to_ascii_t
   {
   template<concepts::typed_char_output_iterator output_iterator, std::integral value_type>
-  stralgo_static_call_operator constexpr auto
-    operator()(value_type value, output_iterator oit) stralgo_static_call_operator_const noexcept -> output_iterator
+  constexpr auto
+    operator()(value_type value, output_iterator oit [[clang::lifetimebound]]) const noexcept -> output_iterator
     {
     auto est_info{estimate_integral_to_str<traits>(value)};
     return unsigned_to_str<traits>(est_info, oit);
@@ -510,8 +510,8 @@ struct integral_to_string_t
   {
   template<std::integral value_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(value_type value
-  ) stralgo_static_call_operator_const->basic_string_type<char_type>
+  constexpr auto operator()(value_type value
+  ) const->basic_string_type<char_type>
     {
     using string_type = basic_string_type<char_type>;
     using size_type = typename string_type::size_type;
@@ -521,7 +521,7 @@ struct integral_to_string_t
 
     return copy_views_t<string_type, supports_resize_and_overwrite>{
     }(static_cast<size_type>(est_info.size()),
-      [&est_info](auto out_iterator) noexcept { return unsigned_to_str<traits>(est_info, out_iterator); });
+      [&est_info](auto out_iterator [[clang::lifetimebound]]) noexcept { return unsigned_to_str<traits>(est_info, out_iterator); });
     }
   };
 
@@ -563,7 +563,7 @@ struct estimate_float_to_string_t
   // explicit return type, clang does not apply NRVO with deduced return type of function template
   template<std::floating_point float_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(float_type value) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(float_type value) const noexcept
     -> float_estimate_info_t<float_type>
     {
     using base_conv_type = base_conv_by_format_t<format_e::decimal>;
@@ -632,9 +632,9 @@ struct float_to_ascii_t
   {
   template<std::floating_point float_type, concepts::typed_char_output_iterator output_iterator>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(
-    float_estimate_info_t<float_type> const & est_info, output_iterator oit
-  ) stralgo_static_call_operator_const noexcept -> output_iterator
+  constexpr auto operator()(
+    float_estimate_info_t<float_type> const & est_info, output_iterator oit [[clang::lifetimebound]]
+  ) const noexcept -> output_iterator
     {
     using base_conv_type = base_conv_by_format_t<format_e::decimal>;
     using char_type = std::iter_value_t<output_iterator>;
@@ -719,8 +719,8 @@ struct float_to_ascii_t
 
   template<std::floating_point float_type, typename output_iterator>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(float_type value, output_iterator oit) stralgo_static_call_operator_const noexcept -> output_iterator
+  constexpr auto
+    operator()(float_type value, output_iterator oit [[clang::lifetimebound]]) const noexcept -> output_iterator
     {
     float_estimate_info_t<float_type> est_info{estimate_float_to_string<traits>(value)};
     return operator()(est_info, oit);
@@ -736,8 +736,8 @@ struct float_to_string_t
   {
   template<std::floating_point value_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(value_type value
-  ) stralgo_static_call_operator_const->basic_string_type<char_type>
+  constexpr auto operator()(value_type value
+  ) const->basic_string_type<char_type>
     {
     using string_type = basic_string_type<char_type>;
     using size_type = typename string_type::size_type;
@@ -747,7 +747,7 @@ struct float_to_string_t
 
     return copy_views_t<string_type, supports_resize_and_overwrite>{
     }(static_cast<size_type>(est_info.size()),
-      [&est_info](auto out_iterator) noexcept { return float_to_ascii<traits>(est_info, out_iterator); });
+      [&est_info](auto out_iterator [[clang::lifetimebound]]) noexcept { return float_to_ascii<traits>(est_info, out_iterator); });
     }
   };
 
@@ -773,8 +773,8 @@ struct trimed_string_to_unsigned_integral_t
   {
   template<concepts::char_iterator iterator, std::sentinel_for<iterator> sentinel>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(iterator beg, sentinel end) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(iterator beg, sentinel end) const noexcept
     -> tstoui_result_t<integral_type, iterator>
     {
     using char_type = std::iter_value_t<iterator>;
@@ -804,8 +804,8 @@ inline constexpr trimed_string_to_unsigned_integral_t<integral_type, base_conv> 
 struct is_hex_prefix_t
   {
   template<concepts::char_type char_type>
-  stralgo_static_call_operator constexpr bool
-    operator()(char_type c0, char_type c1) stralgo_static_call_operator_const noexcept
+  constexpr bool
+    operator()(char_type c0, char_type c1) const noexcept
     {
     return c0 == char_type('0') && (c1 == char_type('x') || c1 == char_type('X'));
     }
@@ -819,8 +819,8 @@ struct string_to_unsigned_integral_t
   {
   template<concepts::char_range string_view_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(string_view_type const & str_number
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(string_view_type const & str_number
+  ) const noexcept
     {
     using ranges::begin;
     using ranges::end;
@@ -889,8 +889,8 @@ struct string_to_signed_integral_t
   {
   template<concepts::char_range string_view_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(string_view_type const & str_number
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(string_view_type const & str_number
+  ) const noexcept
     {
     using char_type = ranges::range_value_t<string_view_type>;
     using unsigned_itegral_type = std::make_unsigned_t<integral_type>;
@@ -958,8 +958,8 @@ struct string_to_integral_t
   {
   template<concepts::char_range string_view_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(string_view_type const & str_number
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(string_view_type const & str_number
+  ) const noexcept
     {
     if constexpr(std::is_signed_v<integral_type>)
       return string_to_signed_integral<integral_type, input_format>(str_number);
@@ -984,8 +984,8 @@ struct trimed_string_to_float_t
   {
   template<concepts::char_iterator iterator, std::sentinel_for<iterator> sentinel>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(iterator first, sentinel last) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(iterator first, sentinel last) const noexcept
 
     {
     using ranges::advance;
@@ -1029,8 +1029,8 @@ struct string_to_float_t
   {
   template<concepts::char_range string_view_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(string_view_type const & str_number
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(string_view_type const & str_number
+  ) const noexcept
     {
     using char_type = ranges::range_value_t<string_view_type>;
     using ranges::advance;
@@ -1088,7 +1088,7 @@ struct view_preconv_char_t
 
   template<concepts::char_iterator iterator>
     requires std::same_as<std::iter_value_t<iterator>, char_type>
-  constexpr iterator transform(iterator it) const noexcept
+  constexpr iterator transform(iterator it [[clang::lifetimebound]]) const noexcept
     {
     *it = value_;
     ranges::advance(it, 1);
@@ -1105,8 +1105,8 @@ template<concepts::char_type char_type, concepts::char_type maybe_char_type>
 struct compose_preconv_t<char_type, maybe_char_type>
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(maybe_char_type value
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(maybe_char_type value
+  ) const noexcept
     requires std::same_as<char_type, maybe_char_type>
     {
     return view_preconv_char_t<char_type>{value};
@@ -1122,12 +1122,22 @@ struct view_preconv_string_view_t
 
   constexpr std::size_t view_size() const noexcept { return view_.size(); }
 
+// std::ranges::copy returns the output iterator in a result struct, clang 23 does not follow the lifetime through it.
+// Local exception from CXX-03.08, accepted by the user 2026-12-27 ("9 a").
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunknown-warning-option"
+#pragma clang diagnostic ignored "-Wlifetime-safety-lifetimebound-violation"
+#endif
   template<concepts::char_iterator iterator>
     requires std::same_as<std::iter_value_t<iterator>, char_type>
-  constexpr iterator transform(iterator it) const noexcept
+  constexpr iterator transform(iterator it [[clang::lifetimebound]]) const noexcept
     {
     return ranges::copy(ranges::begin(view_), ranges::end(view_), it).out;
     }
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
   };
 
 template<concepts::char_type char_type, concepts::char_range string_view_type>
@@ -1135,8 +1145,8 @@ template<concepts::char_type char_type, concepts::char_range string_view_type>
 struct compose_preconv_t<char_type, string_view_type>
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(string_view_type const & value
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(string_view_type const & value
+  ) const noexcept
     {
     return view_preconv_string_view_t<char_type>{
       std::basic_string_view<char_type>(ranges::begin(value), ranges::end(value))
@@ -1160,7 +1170,7 @@ struct view_preconv_integral_t
   constexpr std::size_t view_size() const noexcept { return est_info_.size(); }
 
   template<concepts::char_iterator iterator>
-  constexpr iterator transform(iterator oit) const
+  constexpr iterator transform(iterator oit [[clang::lifetimebound]]) const
     {
     return unsigned_to_str<traits>(est_info_, oit);
     }
@@ -1179,8 +1189,8 @@ template<concepts::char_type char_type, std::integral integral_type>
 struct compose_preconv_t<char_type, integral_type>
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(integral_type value
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(integral_type value
+  ) const noexcept
     {
     return view_preconv_integral_t<integral_type>{value};
     }
@@ -1190,8 +1200,8 @@ template<concepts::char_type char_type, std::integral integral_type, integral_fo
   requires(!concepts::char_type<integral_type>)
 struct compose_preconv_t<char_type, view_preconv_integral_t<integral_type, traits>>
   {
-  stralgo_static_call_operator constexpr auto operator()(view_preconv_integral_t<integral_type, traits> value
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(view_preconv_integral_t<integral_type, traits> value
+  ) const noexcept
     {
     return value;
     }
@@ -1201,8 +1211,8 @@ template<concepts::char_type char_type, concepts::enumeration maybe_enum_type>
 struct compose_preconv_t<char_type, maybe_enum_type>
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(maybe_enum_type value
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(maybe_enum_type value
+  ) const noexcept
     {
     using underlying_type = std::underlying_type_t<maybe_enum_type>;
     return compose_preconv_t<char_type, underlying_type>{}(static_cast<underlying_type>(value));
@@ -1221,7 +1231,7 @@ struct view_preconv_float_t
   constexpr std::size_t view_size() const noexcept { return est_info_.size(); }
 
   template<concepts::char_iterator iterator>
-  constexpr iterator transform(iterator oit) const
+  constexpr iterator transform(iterator oit [[clang::lifetimebound]]) const
     {
     // using char_type = std::iter_value_t<iterator>;
     return float_to_ascii<traits>(est_info_, oit);
@@ -1238,7 +1248,7 @@ template<concepts::char_type char_type, std::floating_point float_type>
 struct compose_preconv_t<char_type, float_type>
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(float_type value) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(float_type value) const noexcept
     {
     return view_preconv_float_t<float_type>{value};
     }
@@ -1248,8 +1258,8 @@ template<concepts::char_type char_type, std::floating_point float_type, float_fo
 struct compose_preconv_t<char_type, view_preconv_float_t<float_type, traits>>
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(view_preconv_float_t<float_type, traits> value
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(view_preconv_float_t<float_type, traits> value
+  ) const noexcept
     {
     return value;
     }
@@ -1278,7 +1288,7 @@ template<
   typename input_argument_type,
   typename... args_type>
 constexpr iterator
-  preprocessed_transform_views(iterator it, input_argument_type const & preparg, args_type const &... args) noexcept
+  preprocessed_transform_views(iterator it [[clang::lifetimebound]], input_argument_type const & preparg, args_type const &... args) noexcept
   {
   it = preparg.transform(it);
   if constexpr(sizeof...(args_type) != 0)
@@ -1302,8 +1312,8 @@ struct compose_t
   template<compose_arg_concept<char_type>... input_argument_type_n>
     requires(sizeof...(input_argument_type_n) > 1)
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(input_argument_type_n const &... args
-  ) stralgo_static_call_operator_const
+  constexpr auto operator()(input_argument_type_n const &... args
+  ) const
     {
     auto preprocessed{compose_preprocess<char_type>(args...)};
     using string_type = basic_string_type<char_type>;

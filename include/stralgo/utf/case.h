@@ -46,7 +46,7 @@ struct to_lower_t
   {
   template<concepts::case_mapped_char char_type>
   [[nodiscard]]
-  stralgo_static_call_operator auto operator()(char_type c) stralgo_static_call_operator_const noexcept -> char_type
+  auto operator()(char_type c) const noexcept -> char_type
     {
     return static_cast<char_type>(detail::to_lower_code_point(static_cast<char32_t>(c)));
     }
@@ -61,7 +61,7 @@ struct to_upper_t
   {
   template<concepts::case_mapped_char char_type>
   [[nodiscard]]
-  stralgo_static_call_operator auto operator()(char_type c) stralgo_static_call_operator_const noexcept -> char_type
+  auto operator()(char_type c) const noexcept -> char_type
     {
     return static_cast<char_type>(detail::to_upper_code_point(static_cast<char32_t>(c)));
     }
@@ -77,8 +77,8 @@ struct compare_no_case_t
   template<concepts::case_mapped_range range_type, concepts::case_mapped_range range_type2>
     requires std::same_as<std::ranges::range_value_t<range_type>, std::ranges::range_value_t<range_type2>>
   [[nodiscard]]
-  stralgo_static_call_operator int
-    operator()(range_type && s1, range_type2 && s2) stralgo_static_call_operator_const noexcept
+  int
+    operator()(range_type && s1, range_type2 && s2) const noexcept
     {
     using char_type = std::ranges::range_value_t<range_type>;
     using traits = std::char_traits<char_type>;
