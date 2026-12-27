@@ -65,8 +65,8 @@ struct compose_t
   template<typename... input_argument_type_n>
     requires(sizeof...(input_argument_type_n) > 1)
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(input_argument_type_n const &... args) stralgo_static_call_operator_const
+  constexpr auto
+    operator()(input_argument_type_n const &... args) const
     {
     using char_type = concepts::decl_chartype_from_args_t<input_argument_type_n...>;
     return detail::compose_t<basic_string_type, char_type>{}(args...);

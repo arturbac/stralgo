@@ -35,7 +35,8 @@ namespace detail
   }  // namespace detail
 
 template<concepts::char_iterator SourceIter>
-struct utf_forward_iterator_t
+struct [[gsl::Pointer]]
+utf_forward_iterator_t
   {
   using value_type = char32_t;
   using difference_type = ptrdiff_t;
@@ -47,7 +48,17 @@ struct utf_forward_iterator_t
 
   constexpr utf_forward_iterator_t() = default;
 
-  constexpr explicit utf_forward_iterator_t(source_iterator src) : iter_{src} {}
+  // The source iterator is taken by value; for iterators that are not gsl::Pointer (filter_view) clang 23 can not verify the attribute.
+  // Local exception from CXX-03.08, accepted by the user 2026-12-27 ("2 tak").
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunknown-warning-option"
+#pragma clang diagnostic ignored "-Wlifetime-safety-lifetimebound-violation"
+#endif
+  constexpr explicit utf_forward_iterator_t(source_iterator src [[clang::lifetimebound]]) : iter_{src} {}
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
   [[nodiscard, clang::unsafe_buffer_usage]]
   inline constexpr value_type operator*() const noexcept
@@ -57,7 +68,7 @@ struct utf_forward_iterator_t
     stralgo_clang_unsafe_buffer_usage_end  //
     }
 
-  inline constexpr utf_forward_iterator_t & operator++() noexcept
+  inline constexpr utf_forward_iterator_t & operator++() noexcept [[clang::lifetimebound]]
     {
     std::advance(iter_, detail::sequence_length(*iter_));
     return *this;
@@ -71,7 +82,7 @@ struct utf_forward_iterator_t
     return copy;
     }
 
-  inline constexpr utf_forward_iterator_t & operator--() noexcept
+  inline constexpr utf_forward_iterator_t & operator--() noexcept [[clang::lifetimebound]]
     requires std::derived_from<iterator_category, std::bidirectional_iterator_tag>
     {
     detail::rewind_back(iter_);
@@ -178,7 +189,7 @@ struct utf_output_iterator_t
 
   constexpr utf_output_iterator_t() noexcept = default;
 
-  inline constexpr explicit utf_output_iterator_t(target_iterator src) noexcept : iter_{src} {}
+  inline constexpr explicit utf_output_iterator_t(target_iterator src [[clang::lifetimebound]]) noexcept : iter_{src} {}
 
   inline constexpr auto base() const noexcept -> target_iterator { return iter_; }
 
@@ -192,9 +203,9 @@ struct utf_output_iterator_t
       return *this;
     }
 
-  inline constexpr utf_output_iterator_t & operator*() noexcept { return *this; }
+  inline constexpr utf_output_iterator_t & operator*() noexcept [[clang::lifetimebound]] { return *this; }
 
-  inline constexpr utf_output_iterator_t & operator++() noexcept { return *this; }
+  inline constexpr utf_output_iterator_t & operator++() noexcept [[clang::lifetimebound]] { return *this; }
 
   [[nodiscard]]
   inline constexpr utf_output_iterator_t operator++(int) noexcept
@@ -232,9 +243,9 @@ struct utf_explicit_output_iterator_t
         return *this;
       }
 
-    inline constexpr iterator & operator*() noexcept { return *this; }
+    inline constexpr iterator & operator*() noexcept [[clang::lifetimebound]] { return *this; }
 
-    inline constexpr iterator & operator++() noexcept { return *this; }
+    inline constexpr iterator & operator++() noexcept [[clang::lifetimebound]] { return *this; }
 
     [[nodiscard]]
     inline constexpr iterator operator++(int) noexcept
@@ -296,8 +307,8 @@ struct length_t
   {
   template<concepts::char_range forward_range>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(forward_range && range
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(forward_range && range
+  ) const noexcept
     {
     if constexpr(sizeof(std::ranges::range_value_t<forward_range>) == 4)
       return static_cast<std::size_t>(std::ranges::distance(range));
@@ -316,8 +327,8 @@ struct capacity_t
   {
   template<concepts::char_range forward_range>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(forward_range && range
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(forward_range && range
+  ) const noexcept
     {
     if constexpr(sizeof(std::ranges::range_value_t<forward_range>) != sizeof(char_type))
       {
@@ -343,8 +354,8 @@ inline constexpr capacity_t<char32_t> u32capacity;
 struct convert_t
   {
   template<concepts::char_range forward_range, concepts::char_iterator target_iterator>
-  stralgo_static_call_operator constexpr auto
-    operator()(forward_range && range, target_iterator out) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(forward_range && range, target_iterator out) const noexcept
     -> target_iterator
     {
     auto end_it{std::ranges::copy(utf_input_view_t{range}, utf_output_iterator_t(out))};
@@ -372,8 +383,8 @@ struct to_string_t
 
   template<concepts::char_range forward_range>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(forward_range && range
-  ) stralgo_static_call_operator_const->string_type
+  constexpr auto operator()(forward_range && range
+  ) const->string_type
     {
     using size_type = typename string_type::size_type;
     using capacity_type = capacity_t<target_string_char>;
@@ -444,8 +455,8 @@ using detail::verify_status_e;
 struct verify_t
   {
   template<concepts::octet_iterator octet_iterator, std::sentinel_for<octet_iterator> sentinel>
-  stralgo_static_call_operator constexpr auto
-    operator()(octet_iterator beg, sentinel end) noexcept stralgo_static_call_operator_const->verify_status_e
+  constexpr auto
+    operator()(octet_iterator beg, sentinel end) const noexcept -> verify_status_e
     {
     using enum verify_status_e;
     verify_status_e result{};
@@ -465,8 +476,8 @@ struct verify_t
 
   template<concepts::char_range forward_range>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(forward_range && range
-  ) noexcept stralgo_static_call_operator_const->verify_status_e
+  constexpr auto operator()(forward_range && range
+  ) const noexcept -> verify_status_e
     {
     return operator()(std::ranges::begin(range), std::ranges::end(range));
     }
@@ -487,8 +498,8 @@ struct to_string_checked_t
   template<concepts::char_range forward_range>
     requires concepts::octet_iterator<std::ranges::iterator_t<forward_range>>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(forward_range && range
-  ) stralgo_static_call_operator_const->std::expected<string_type, verify_status_e>
+  constexpr auto operator()(forward_range && range
+  ) const->std::expected<string_type, verify_status_e>
     {
     if(verify_status_e const status{verify(range)}; status != verify_status_e::valid)
       return std::unexpected{status};
@@ -529,8 +540,8 @@ struct to_valid_string_t
   template<concepts::char_range forward_range>
     requires concepts::octet_iterator<std::ranges::iterator_t<forward_range>>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(forward_range && range
-  ) stralgo_static_call_operator_const->string_type
+  constexpr auto operator()(forward_range && range
+  ) const->string_type
     {
     using size_type = typename string_type::size_type;
     string_type result;

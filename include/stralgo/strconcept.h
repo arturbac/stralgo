@@ -239,10 +239,3 @@ using decl_chartype_from_args_t = typename detail::decl_chartype_from_args<args.
 
   }  // namespace stralgo::concepts
 
-#if defined(__cpp_static_call_operator)
-#define stralgo_static_call_operator static
-#define stralgo_static_call_operator_const
-#else
-#define stralgo_static_call_operator
-#define stralgo_static_call_operator_const const
-#endif

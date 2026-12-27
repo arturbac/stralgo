@@ -17,8 +17,8 @@ template<concepts::char_type char_type, typename value_type, typename tag>
 struct compose_preconv_t<char_type, small_vectors::utils::strong_type<value_type, tag>>
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(small_vectors::utils::strong_type<value_type, tag> const & value) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(small_vectors::utils::strong_type<value_type, tag> const & value) const noexcept
     {
     return stralgo::detail::compose_preconv_t<char_type, value_type>{}(value.value());
     }

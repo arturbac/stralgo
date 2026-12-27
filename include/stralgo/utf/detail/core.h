@@ -18,8 +18,8 @@ inline constexpr u32 surrogate_offset{0x10000u - (u32(lead_surrogate_min) << 10)
 struct utf8_code_point_size_t
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr u8 operator()(std::same_as<char32_t> auto cp
-  ) stralgo_static_call_operator_const noexcept
+  constexpr u8 operator()(std::same_as<char32_t> auto cp
+  ) const noexcept
     {
     if(cp < 0x80u)
       return 1u;
@@ -37,8 +37,8 @@ inline constexpr utf8_code_point_size_t utf8_code_point_size;
 struct utf16_code_point_size_t
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr u8 operator()(std::same_as<char32_t> auto cp
-  ) stralgo_static_call_operator_const noexcept
+  constexpr u8 operator()(std::same_as<char32_t> auto cp
+  ) const noexcept
     {
     return (cp < 0xffffu) ? 1 : 2;
     }
@@ -49,8 +49,8 @@ inline constexpr utf16_code_point_size_t utf16_code_point_size;
 struct utf32_code_point_size_t
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr u8 operator()(std::same_as<char32_t> auto
-  ) stralgo_static_call_operator_const noexcept
+  constexpr u8 operator()(std::same_as<char32_t> auto
+  ) const noexcept
     {
     return 1;
     }
@@ -88,8 +88,8 @@ constexpr bool lead_surrogate(std::same_as<char16_t> auto cp) noexcept
 struct sequence_length_t
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr u8 operator()(concepts::char_size<1> auto in_lead
-  ) stralgo_static_call_operator_const noexcept
+  constexpr u8 operator()(concepts::char_size<1> auto in_lead
+  ) const noexcept
     {
     auto lead = static_cast<u8>(in_lead);
     // u+0000  u+007f  	00xxxxxx
@@ -114,16 +114,16 @@ struct sequence_length_t
     }
 
   [[nodiscard]]
-  stralgo_static_call_operator constexpr u8 operator()(concepts::char_size<2> auto in_lead
-  ) stralgo_static_call_operator_const noexcept
+  constexpr u8 operator()(concepts::char_size<2> auto in_lead
+  ) const noexcept
     {
     auto cp{static_cast<char16_t>(in_lead)};
     return !lead_surrogate(cp) ? 1 : 2;
     }
 
   [[nodiscard]]
-  stralgo_static_call_operator constexpr u8 operator()(concepts::char_size<4> auto
-  ) stralgo_static_call_operator_const noexcept
+  constexpr u8 operator()(concepts::char_size<4> auto
+  ) const noexcept
     {
     return 1;
     }
@@ -139,8 +139,8 @@ inline constexpr u32 mask_6b{0b11'1111u};
 struct dereference_t
   {
   [[nodiscard,clang::unsafe_buffer_usage]]
-  stralgo_static_call_operator constexpr char32_t operator()(concepts::octet_iterator auto it
-  ) stralgo_static_call_operator_const noexcept
+  constexpr char32_t operator()(concepts::octet_iterator auto it
+  ) const noexcept
     {
     stralgo_clang_unsafe_buffer_usage_begin //
     switch(sequence_length(*it))
@@ -186,8 +186,8 @@ struct dereference_t
     }
 
   [[nodiscard,clang::unsafe_buffer_usage]]
-  stralgo_static_call_operator constexpr char32_t operator()(concepts::u16bit_iterator auto it
-  ) stralgo_static_call_operator_const noexcept
+  constexpr char32_t operator()(concepts::u16bit_iterator auto it
+  ) const noexcept
     {
     auto cp{static_cast<char16_t>(*it)};
     if(lead_surrogate(cp)) [[unlikely]]
@@ -203,8 +203,8 @@ struct dereference_t
     }
 
   [[nodiscard]]
-  stralgo_static_call_operator constexpr char32_t operator()(concepts::u32bit_iterator auto it
-  ) stralgo_static_call_operator_const noexcept
+  constexpr char32_t operator()(concepts::u32bit_iterator auto it
+  ) const noexcept
     {
     return static_cast<char32_t>(*it);
     }
@@ -218,13 +218,21 @@ inline constexpr u32 lead_110{0b110'00000};
 inline constexpr u32 lead_1110{0b1110'0000};
 inline constexpr u32 lead_11110{0b11110'000};
 
+// Output iterators are taken by value: for pointers the result is tied to the parameter, for iterators that are
+// not gsl::Pointer (std::back_insert_iterator) clang 23 can not verify it. Local exception from CXX-03.08,
+// accepted by the user 2026-12-27 ("9 a").
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunknown-warning-option"
+#pragma clang diagnostic ignored "-Wlifetime-safety-lifetimebound-violation"
+#endif
 template<stralgo::concepts::char_1b_type char_type>
 struct u8_append_t
   {
   [[clang::unsafe_buffer_usage]]
-  stralgo_static_call_operator constexpr auto operator()(
-    std::same_as<char32_t> auto c, std::output_iterator<char_type> auto result
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(
+    std::same_as<char32_t> auto c, std::output_iterator<char_type> auto result [[clang::lifetimebound]]
+  ) const noexcept
     {
     stralgo_clang_unsafe_buffer_usage_begin //
     auto cp{static_cast<u32>(c)};
@@ -273,9 +281,9 @@ template<stralgo::utf::concepts::char_size<2u> char_type>
 struct u16_append_t
   {
   [[clang::unsafe_buffer_usage]]
-  stralgo_static_call_operator constexpr auto operator()(
-    std::same_as<char32_t> auto cp, std::output_iterator<char_type> auto result
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(
+    std::same_as<char32_t> auto cp, std::output_iterator<char_type> auto result [[clang::lifetimebound]]
+  ) const noexcept
     {
     stralgo_clang_unsafe_buffer_usage_begin //
     if(cp > 0xffffu)
@@ -299,9 +307,9 @@ template<stralgo::utf::concepts::char_size<4u> char_type>
 struct u32_append_t
   {
   [[clang::unsafe_buffer_usage]]
-  stralgo_static_call_operator constexpr auto operator()(
-    std::same_as<char32_t> auto cp, std::output_iterator<char_type> auto result
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(
+    std::same_as<char32_t> auto cp, std::output_iterator<char_type> auto result [[clang::lifetimebound]]
+  ) const noexcept
     {
     *result = static_cast<char_type>(cp);
     stralgo_clang_unsafe_buffer_usage_begin //
@@ -315,9 +323,9 @@ struct u32_append_t
 struct append_t
   {
   [[nodiscard,clang::unsafe_buffer_usage]]
-  stralgo_static_call_operator constexpr auto operator()(
-    std::same_as<char32_t> auto c, concepts::octet_iterator auto result
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(
+    std::same_as<char32_t> auto c, concepts::octet_iterator auto result [[clang::lifetimebound]]
+  ) const noexcept
     {
     using char_type = std::iter_value_t<decltype(result)>;
     stralgo_clang_unsafe_buffer_usage_begin //
@@ -326,9 +334,9 @@ struct append_t
     }
 
   [[nodiscard,clang::unsafe_buffer_usage]]
-  stralgo_static_call_operator constexpr auto operator()(
-    std::same_as<char32_t> auto cp, concepts::u16bit_iterator auto result
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(
+    std::same_as<char32_t> auto cp, concepts::u16bit_iterator auto result [[clang::lifetimebound]]
+  ) const noexcept
     {
     using char_type = std::iter_value_t<decltype(result)>;
     stralgo_clang_unsafe_buffer_usage_begin //
@@ -337,9 +345,9 @@ struct append_t
     }
 
   [[nodiscard,clang::unsafe_buffer_usage]]
-  stralgo_static_call_operator constexpr auto operator()(
-    std::same_as<char32_t> auto cp, concepts::u32bit_iterator auto result
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(
+    std::same_as<char32_t> auto cp, concepts::u32bit_iterator auto result [[clang::lifetimebound]]
+  ) const noexcept
     {
     using char_type = std::iter_value_t<decltype(result)>;
     stralgo_clang_unsafe_buffer_usage_begin //
@@ -355,9 +363,9 @@ template<stralgo::concepts::char_type char_type>
 struct explicit_append_t
   {
   [[nodiscard,clang::unsafe_buffer_usage]]
-  stralgo_static_call_operator constexpr auto operator()(
-    std::same_as<char32_t> auto c, std::output_iterator<char_type> auto result
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(
+    std::same_as<char32_t> auto c, std::output_iterator<char_type> auto result [[clang::lifetimebound]]
+  ) const noexcept
     {
     stralgo_clang_unsafe_buffer_usage_begin //
     if constexpr( sizeof(char_type)== 1)
@@ -373,30 +381,33 @@ struct explicit_append_t
   };
 template<stralgo::concepts::char_type char_type>
 inline constexpr explicit_append_t<char_type> explicit_append;
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 inline constexpr u32 mask_n6b{0b1100'0000};
 inline constexpr u32 mask_n10b{0b1111'1100'0000'0000u};
 
 struct rewind_back_t
   {
-  stralgo_static_call_operator constexpr auto operator()(concepts::octet_iterator auto & iter
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(concepts::octet_iterator auto & iter
+  ) const noexcept
     {
     --iter;
     while((static_cast<u32>(*iter) & mask_n6b) == mask_n6b)
       --iter;
     }
 
-  stralgo_static_call_operator constexpr auto operator()(concepts::u16bit_iterator auto & iter
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(concepts::u16bit_iterator auto & iter
+  ) const noexcept
     {
     --iter;
     if((static_cast<u32>(*iter) & mask_n10b) == trail_surrogate_min)
       --iter;
     }
 
-  stralgo_static_call_operator constexpr auto operator()(concepts::u32bit_iterator auto & iter
-  ) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(concepts::u32bit_iterator auto & iter
+  ) const noexcept
     {
     --iter;
     }
@@ -421,8 +432,8 @@ enum struct verify_status_e : uint8_t
 struct verify_code_point_t
   {
   template<concepts::octet_iterator octet_iterator, std::sentinel_for<octet_iterator> sentinel>
-  stralgo_static_call_operator constexpr auto operator()(octet_iterator beg, sentinel end)
-    stralgo_static_call_operator_const noexcept -> std::pair<verify_status_e, octet_iterator>
+  constexpr auto operator()(octet_iterator beg, sentinel end)
+    const noexcept -> std::pair<verify_status_e, octet_iterator>
     {
     using enum verify_status_e;
     u8 const code_point_length{sequence_length(*beg)};

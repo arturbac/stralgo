@@ -23,7 +23,7 @@ struct isblank_t
   {
   template<concepts::char_type char_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr bool operator()(char_type src) stralgo_static_call_operator_const noexcept
+  constexpr bool operator()(char_type src) const noexcept
     {
     unsigned c{static_cast<unsigned>(src)};
     return unsigned(' ') == c || unsigned('\t') == c;
@@ -36,8 +36,8 @@ inline constexpr isblank_t isblank;
 struct isspace_t
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr bool operator()(concepts::char_type auto src
-  ) stralgo_static_call_operator_const noexcept
+  constexpr bool operator()(concepts::char_type auto src
+  ) const noexcept
     {
     unsigned c{static_cast<unsigned>(src)};
     return isblank(src) || unsigned('\n') == c || unsigned('\r') == c || unsigned('\v') == c || unsigned('\f') == c;
@@ -50,8 +50,8 @@ inline constexpr isspace_t isspace;
 struct isdigit_t
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr bool operator()(concepts::char_type auto src
-  ) stralgo_static_call_operator_const noexcept
+  constexpr bool operator()(concepts::char_type auto src
+  ) const noexcept
     {
     unsigned c{static_cast<unsigned>(src)};
     return c >= 48u && c <= 57u;
@@ -67,8 +67,8 @@ inline constexpr unsigned upper_char_begin_ = 65u;
 struct islower_t
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr bool operator()(concepts::char_type auto src
-  ) stralgo_static_call_operator_const noexcept
+  constexpr bool operator()(concepts::char_type auto src
+  ) const noexcept
     {
     unsigned c{static_cast<unsigned>(src)};
     return c >= lower_char_begin_ && c <= 122u;
@@ -81,8 +81,8 @@ inline constexpr islower_t islower;
 struct isxdigit_t
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr bool operator()(concepts::char_type auto src
-  ) stralgo_static_call_operator_const noexcept
+  constexpr bool operator()(concepts::char_type auto src
+  ) const noexcept
     {
     unsigned c{static_cast<unsigned>(src)};
     return isdigit(src) || (c >= upper_char_begin_ && c <= 70u) || (c >= lower_char_begin_ && c <= 102u);
@@ -95,8 +95,8 @@ inline constexpr isxdigit_t isxdigit;
 struct isupper_t
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr bool operator()(concepts::char_type auto src
-  ) stralgo_static_call_operator_const noexcept
+  constexpr bool operator()(concepts::char_type auto src
+  ) const noexcept
     {
     unsigned c{static_cast<unsigned>(src)};
     return c >= upper_char_begin_ && c <= 90u;
@@ -110,7 +110,7 @@ struct to_lower_t
   {
   template<concepts::char_type char_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(char_type c) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(char_type c) const noexcept
     -> char_type
     {
     if(isupper(c))
@@ -126,7 +126,7 @@ struct to_upper_t
   {
   template<concepts::char_type char_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(char_type c) stralgo_static_call_operator_const noexcept
+  constexpr auto operator()(char_type c) const noexcept
     -> char_type
     {
     if(islower(c))
@@ -142,8 +142,8 @@ struct rewind_iterator_t
   {
   template<std::random_access_iterator iterator, std::sentinel_for<iterator> sentinel>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(iterator first, sentinel last, std::size_t pos) stralgo_static_call_operator_const noexcept -> iterator
+  constexpr auto
+    operator()(iterator first [[clang::lifetimebound]], sentinel last, std::size_t pos) const noexcept -> iterator
     {
     using difference_type = std::iter_difference_t<iterator>;
     auto count{std::min<std::size_t>(static_cast<std::size_t>(std::distance(first, last)), pos)};
@@ -154,8 +154,8 @@ struct rewind_iterator_t
   template<std::forward_iterator iterator, std::sentinel_for<iterator> sentinel>
     requires(!std::random_access_iterator<iterator>)
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(iterator first, sentinel last, std::size_t pos) stralgo_static_call_operator_const noexcept -> iterator
+  constexpr auto
+    operator()(iterator first [[clang::lifetimebound]], sentinel last, std::size_t pos) const noexcept -> iterator
     {
     while(pos != 0u && first != last)
       {
@@ -172,7 +172,7 @@ inline constexpr rewind_iterator_t rewind_iterator;
 struct identity_projection_t
   {
   template<typename input_value_type>
-  stralgo_static_call_operator constexpr auto operator()(input_value_type && value) stralgo_static_call_operator_const
+  constexpr auto operator()(input_value_type && value [[clang::lifetimebound]]) const
     noexcept(noexcept(std::forward<input_value_type>(value))) -> input_value_type &&
     {
     return std::forward<input_value_type>(value);
@@ -189,9 +189,9 @@ struct transform_t
     std::sentinel_for<input_iterator> sentinel,
     typename output_iterator,
     typename unary_operation = identity_projection_t>
-  stralgo_static_call_operator constexpr auto operator()(
-    input_iterator first, sentinel last, output_iterator result, unary_operation unary_op = {}
-  ) stralgo_static_call_operator_const noexcept(noexcept(invoke(unary_op, *first))) -> output_iterator
+  constexpr auto operator()(
+    input_iterator first, sentinel last, output_iterator result [[clang::lifetimebound]], unary_operation unary_op = {}
+  ) const noexcept(noexcept(invoke(unary_op, *first))) -> output_iterator
     {
     for(; first != last; ranges::advance(first, 1), ranges::advance(result, 1))
       *result = invoke(unary_op, *first);
@@ -209,9 +209,9 @@ struct fill_t
     std::forward_iterator output_iterator,
     std::sentinel_for<output_iterator> sentinel,
     typename value_type>
-  stralgo_static_call_operator constexpr auto operator()(
-    output_iterator first, sentinel last, value_type value, unary_operation unary_op = {}
-  ) stralgo_static_call_operator_const noexcept(noexcept(invoke(unary_op, *first)))
+  constexpr auto operator()(
+    output_iterator first [[clang::lifetimebound]], sentinel last, value_type value, unary_operation unary_op = {}
+  ) const noexcept(noexcept(invoke(unary_op, *first)))
     {
     for(; first != last; ranges::advance(first, 1))
       *first = invoke(unary_op, value);
@@ -225,8 +225,8 @@ inline constexpr fill_t fill;
 struct not_is_space_pred_t
   {
   [[nodiscard]]
-  stralgo_static_call_operator constexpr bool operator()(concepts::char_type auto c
-  ) stralgo_static_call_operator_const noexcept
+  constexpr bool operator()(concepts::char_type auto c
+  ) const noexcept
     {
     return !isspace(c);
     }
@@ -252,8 +252,18 @@ struct not_is_any_of
   using char_type = std::ranges::range_value_t<forward_range>;
   forward_range any_of_;
 
+  // The member is a reference for lvalue ranges and a copy for owning ranges; clang 23 can verify the attribute only for the first.
+  // Local exception from CXX-03.08, accepted by the user 2026-12-27 ("2 tak").
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunknown-warning-option"
+#pragma clang diagnostic ignored "-Wlifetime-safety-lifetimebound-violation"
+#endif
   template<concepts::char_range forward_range_type>
-  explicit constexpr not_is_any_of(forward_range_type && rng) noexcept : any_of_{ std::forward<forward_range_type>(rng)} {}
+  explicit constexpr not_is_any_of(forward_range_type && rng [[clang::lifetimebound]]) noexcept : any_of_{ std::forward<forward_range_type>(rng)} {}
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
   [[nodiscard]]
   constexpr bool operator()(char_type c) const noexcept
@@ -274,8 +284,8 @@ struct find_first_of_t
   template<concepts::char_range string_view_type, concepts::char_range string_view_type2>
     requires concepts::same_range_type<string_view_type, string_view_type2>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(string_view_type && view, string_view_type2 && one_of) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(string_view_type && view, string_view_type2 && one_of) const noexcept
     {
     return ranges::find_if(
       view, [&one_of](auto cp) noexcept { return ranges::end(one_of) != ranges::find(one_of, cp); }
@@ -289,8 +299,8 @@ inline constexpr find_first_of_t find_first_of;
 struct trim_left_with_pred_t
   {
   template<concepts::char_range string_view_type, typename predicate_type>
-  stralgo_static_call_operator constexpr auto
-    operator()(string_view_type && view, predicate_type && pred) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(string_view_type && view, predicate_type && pred) const noexcept
     {
     auto first{ranges::find_if(view, pred)};
     auto last{ranges::end(view)};
@@ -307,8 +317,8 @@ inline constexpr trim_left_with_pred_t trim_left_with_pred;
 struct trim_right_with_pred_t
   {
   template<concepts::char_range string_view_type, typename predicate_type>
-  stralgo_static_call_operator constexpr auto
-    operator()(string_view_type && view, predicate_type && pred) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(string_view_type && view, predicate_type && pred) const noexcept
     {
     auto last{ranges::find_if(ranges::reverse_view{view}, pred).base()};
     if constexpr(concepts::char_contiguous_range<string_view_type>)
@@ -324,8 +334,8 @@ inline constexpr trim_right_with_pred_t trim_right_with_pred;
 struct trim_pred_t
   {
   template<concepts::char_range string_view_type, typename predicate_type>
-  stralgo_static_call_operator constexpr auto
-    operator()(string_view_type && view, predicate_type && pred) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(string_view_type && view, predicate_type && pred) const noexcept
     {
     return trim_left_with_pred(trim_right_with_pred(view, pred), pred);
     }
@@ -340,9 +350,9 @@ struct substr_t
   {
   template<concepts::char_range string_view_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(
+  constexpr auto operator()(
     string_view_type && view, std::size_t pos, std::size_t count = npos
-  ) stralgo_static_call_operator_const noexcept
+  ) const noexcept
     {
     auto const end{ranges::end(view)};
     auto first = rewind_iterator(ranges::begin(view), end, pos);
@@ -361,8 +371,8 @@ struct left_t
   {
   template<concepts::char_range string_view_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(string_view_type && view, std::size_t count) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(string_view_type && view, std::size_t count) const noexcept
     {
     auto first{ranges::begin(view)};
     auto last = rewind_iterator(first, ranges::end(view), count);
@@ -380,8 +390,8 @@ struct right_t
   {
   template<concepts::char_range string_view_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(string_view_type && view, std::size_t count) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(string_view_type && view, std::size_t count) const noexcept
     {
     if constexpr(std::ranges::contiguous_range<string_view_type>)
       {
@@ -438,9 +448,9 @@ template<concepts::char_type char_type>
 struct copy_view_data_t<char_type>
   {
   template<concepts::char_output_iterator<char_type> iterator, typename... args_type>
-  stralgo_static_call_operator constexpr iterator operator()(
+  constexpr iterator operator()(
     iterator it, char_type const & char_value, args_type &&... args
-  ) stralgo_static_call_operator_const noexcept
+  ) const noexcept
     {
     *it = char_value;
     ranges::advance(it, 1);
@@ -459,8 +469,8 @@ struct copy_view_data_t<char_range>
   using char_type = std::ranges::range_value_t<char_range>;
 
   template<concepts::char_output_iterator<char_type> iterator, typename... args_type>
-  stralgo_static_call_operator constexpr iterator
-    operator()(iterator it, char_range const & view, args_type &&... args) stralgo_static_call_operator_const noexcept
+  constexpr iterator
+    operator()(iterator it, char_range const & view, args_type &&... args) const noexcept
     {
     it = ranges::copy(view, it).out;
     if constexpr(sizeof...(args_type) != 0)
@@ -489,8 +499,8 @@ struct copy_views_t
 
   // explicit return type, clang does not apply NRVO with deduced return type of function template
   template<typename copy_type>
-  stralgo_static_call_operator constexpr auto
-    operator()(size_type aggregated_size, copy_type const & copy_views_op) stralgo_static_call_operator_const noexcept
+  constexpr auto
+    operator()(size_type aggregated_size, copy_type const & copy_views_op) const noexcept
     -> string_type
     {
     string_type result;
@@ -534,8 +544,8 @@ struct merge_t
   ///\brief merges many strings views or chars into one with single string buffer allocation
   template<merge_concepts... string_view_or_char_n>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(string_view_or_char_n const &... args
-  ) stralgo_static_call_operator_const
+  constexpr auto operator()(string_view_or_char_n const &... args
+  ) const
     {
     using first_arg_type = typename concepts::unpack_first<string_view_or_char_n...>::type;
     using char_type = concepts::char_type_from_view_t<first_arg_type>;
@@ -580,8 +590,8 @@ struct merge_range_t
   ///\brief merges range of string view with one buffer allocation
   template<concepts::iterator_over_char_ranges fwd_iterator, std::sentinel_for<fwd_iterator> sentinel>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto
-    operator()(fwd_iterator itbeg, sentinel itend) stralgo_static_call_operator_const
+  constexpr auto
+    operator()(fwd_iterator itbeg, sentinel itend) const
     {
     using range_type = std::iter_value_t<fwd_iterator>;
     using char_type = ranges::range_value_t<range_type>;
@@ -597,7 +607,7 @@ struct merge_range_t
     )};
     return copy_views_t<string_type, supports_resize_and_overwrite>{
     }(aggregated_size,
-      [itbeg, itend](auto out_iterator)
+      [itbeg, itend](auto out_iterator [[clang::lifetimebound]])
       {
         for(auto beg{itbeg}; beg != itend; ranges::advance(beg, 1))
           out_iterator = std::copy(std::ranges::begin(*beg), ranges::end(*beg), out_iterator);
@@ -607,7 +617,7 @@ struct merge_range_t
 
   template<ranges::forward_range forward_range>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr auto operator()(forward_range && range) stralgo_static_call_operator_const
+  constexpr auto operator()(forward_range && range) const
     {
     return operator()(ranges::begin(range), ranges::end(range));
     }
@@ -626,8 +636,8 @@ struct ends_with_t
   template<concepts::char_range string_view_type, concepts::char_range string_view_type2>
     requires concepts::same_range_type<string_view_type, string_view_type2>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr bool
-    operator()(string_view_type && str, string_view_type2 && other) stralgo_static_call_operator_const noexcept
+  constexpr bool
+    operator()(string_view_type && str, string_view_type2 && other) const noexcept
     {
     auto const str0_sz = ranges::size(str);
     auto const str1_sz = ranges::size(other);
@@ -651,8 +661,8 @@ struct starts_with_t
   template<concepts::char_range string_view_type, concepts::char_range string_view_type2>
     requires concepts::same_range_type<string_view_type, string_view_type2>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr bool
-    operator()(string_view_type && str, string_view_type2 && other) stralgo_static_call_operator_const noexcept
+  constexpr bool
+    operator()(string_view_type && str, string_view_type2 && other) const noexcept
     {
     using ranges::begin;
     using ranges::size;
@@ -678,8 +688,8 @@ struct compare_no_case_t
   template<concepts::char_range string_view_type, concepts::char_range string_view_type2>
     requires concepts::same_range_type<string_view_type, string_view_type2>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr int
-    operator()(string_view_type && s1, string_view_type2 && s2) stralgo_static_call_operator_const noexcept
+  constexpr int
+    operator()(string_view_type && s1, string_view_type2 && s2) const noexcept
     {
     using difference_type = ranges::range_difference_t<string_view_type>;
     using char_type = ranges::range_value_t<string_view_type>;
@@ -716,8 +726,8 @@ struct is_number_t
   ///\returns true when string contains only number chars.
   template<concepts::char_range string_view_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr bool operator()(string_view_type && str
-  ) stralgo_static_call_operator_const noexcept
+  constexpr bool operator()(string_view_type && str
+  ) const noexcept
     {
     using char_type = ranges::range_value_t<string_view_type>;
     return ranges::end(str) == ranges::find_if(str, [](char_type c) noexcept { return !isdigit(c); });
@@ -731,8 +741,8 @@ struct is_hexnumber_t
   {
   template<concepts::char_range string_view_type>
   [[nodiscard]]
-  stralgo_static_call_operator constexpr bool operator()(string_view_type && str
-  ) stralgo_static_call_operator_const noexcept
+  constexpr bool operator()(string_view_type && str
+  ) const noexcept
     {
     using char_type = ranges::range_value_t<string_view_type>;
     return ranges::end(str) == ranges::find_if(str, [](char_type c) noexcept { return !isxdigit(c); });
