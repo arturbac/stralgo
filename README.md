@@ -23,7 +23,7 @@ This code solves those problems:
 * static library stralgo::utf_case with Unicode simple case mapping tables (stralgo/utf/case.h)
 
 ## c++ compilers
-At this point of development I work with clang 21 and gcc-14
+The minimum is C++23 with clang 22 or gcc 15, and CMake 3.31.
 
 ## small_vectors integration
 * this header only library integrates with cpm my other repository small_vectors and uses from it fully constexpr small_vectors::basic_string and small_vectors::basic_fixed_string for unit tests
@@ -300,15 +300,13 @@ full implementation performance comparison can be seen in perf/perf.cc
 ```
 ### tested compilers
 
-there are predefined cmake workflows to test, github actions run clang-21 and gcc-14 workflows
-* cmake --workflow --preset="clang-21-release"
-* cmake --workflow --preset="clang-21-libc++release"
-* cmake --workflow --preset="clang-19-release"
-* cmake --workflow --preset="clang-19-libc++release"
-* cmake --workflow --preset="clang-18-release"
-* cmake --workflow --preset="clang-18-libc++release"
-* cmake --workflow --preset="gcc-14-release"
-* cmake --workflow --preset="gcc-13-release"
+there are predefined cmake workflows to test, github actions run all of them in the container ubuntu:26.04
+* cmake --workflow --preset="clang-22-release" with libstdc++ of gcc 15, C++23
+* cmake --workflow --preset="clang-22-libc++release", C++23
+* cmake --workflow --preset="clang-23-release" with libstdc++ of gcc 16, C++23
+* cmake --workflow --preset="clang-23-libc++release", C++23
+* cmake --workflow --preset="gcc-15-release", C++23
+* cmake --workflow --preset="gcc-16-release", C++23
 
 ## Feedback
 
