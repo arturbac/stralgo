@@ -127,8 +127,9 @@ inline constexpr from_xdigit_t from_xdigit;
 struct from_hex_ascii_t
   {
   template<ranges::forward_range forward_range, std::output_iterator<std::uint8_t> output_iterator>
-  stralgo_static_call_operator constexpr auto
-    operator()(forward_range const & range, output_iterator outit) stralgo_static_call_operator_const
+  stralgo_static_call_operator constexpr auto operator()(
+    forward_range const & range, output_iterator outit [[clang::lifetimebound]]
+  ) stralgo_static_call_operator_const
     {
     // pairs of characters, an odd last character is ignored; no iterator is moved past the end of the range
     auto it{ranges::begin(range)};

@@ -6,6 +6,8 @@ CPMAddPackage(
   GITHUB_REPOSITORY arturbac/ut-ext
   GIT_TAG        master
 )
+# -Weverything is for the code of this library
+set_target_properties(ut PROPERTIES SYSTEM ON)
 
 add_library( stralgo_ut_core )
 target_sources( stralgo_ut_core PRIVATE unit_test_core.cc )

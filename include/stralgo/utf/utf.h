@@ -47,7 +47,7 @@ struct utf_forward_iterator_t
 
   constexpr utf_forward_iterator_t() = default;
 
-  constexpr explicit utf_forward_iterator_t(source_iterator src) : iter_{src} {}
+  constexpr explicit utf_forward_iterator_t(source_iterator src [[clang::lifetimebound]]) : iter_{src} {}
 
   [[nodiscard, clang::unsafe_buffer_usage]]
   inline constexpr value_type operator*() const noexcept
@@ -57,7 +57,7 @@ struct utf_forward_iterator_t
     stralgo_clang_unsafe_buffer_usage_end  //
     }
 
-  inline constexpr utf_forward_iterator_t & operator++() noexcept
+  inline constexpr utf_forward_iterator_t & operator++() noexcept [[clang::lifetimebound]]
     {
     std::advance(iter_, detail::sequence_length(*iter_));
     return *this;
@@ -71,7 +71,7 @@ struct utf_forward_iterator_t
     return copy;
     }
 
-  inline constexpr utf_forward_iterator_t & operator--() noexcept
+  inline constexpr utf_forward_iterator_t & operator--() noexcept [[clang::lifetimebound]]
     requires std::derived_from<iterator_category, std::bidirectional_iterator_tag>
     {
     detail::rewind_back(iter_);
@@ -178,7 +178,7 @@ struct utf_output_iterator_t
 
   constexpr utf_output_iterator_t() noexcept = default;
 
-  inline constexpr explicit utf_output_iterator_t(target_iterator src) noexcept : iter_{src} {}
+  inline constexpr explicit utf_output_iterator_t(target_iterator src [[clang::lifetimebound]]) noexcept : iter_{src} {}
 
   inline constexpr auto base() const noexcept -> target_iterator { return iter_; }
 
@@ -192,7 +192,7 @@ struct utf_output_iterator_t
       return *this;
     }
 
-  inline constexpr utf_output_iterator_t & operator*() noexcept { return *this; }
+  inline constexpr utf_output_iterator_t & operator*() noexcept [[clang::lifetimebound]] { return *this; }
 
   inline constexpr utf_output_iterator_t & operator++() noexcept { return *this; }
 
